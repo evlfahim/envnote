@@ -27,7 +27,7 @@ TypeScript/Node (Node 20+, zero runtime deps or minimal), plain CLI + JSON/Markd
 VS Code extension: the core is a pure Node library (capture/diff/report functions with no VS Code imports); the extension is a thin wrapper that activates a webview/tree view showing the drift note and runs the CLI commands via child_process or the library directly
 
 ## Steps
-- [ ] 1. Scaffold npm project (package.json, tsconfig, vitest) and add a smoke test
+- [x] 1. Scaffold npm project (package.json, tsconfig, vitest) and add a smoke test
 - [ ] 2. Define the note schema (variables, flags, source, reason, snapshot id) in src/schema.ts
 - [ ] 3. Implement capture: read .env file + process.env + CLI flags into a note object
 - [ ] 4. Implement snapshot storage: save/load snapshots as JSON in .envnote/
