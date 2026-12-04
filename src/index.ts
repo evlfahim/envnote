@@ -5,3 +5,4 @@ export * from './snapshot.js';
 export * from './diff.js';
 export * from './report.js';
 export * from './rollback.js';
+export * from './envfile.js';

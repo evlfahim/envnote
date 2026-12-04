@@ -11,6 +11,7 @@ import { saveSnapshot, loadLatestSnapshot, snapshotsDir, SNAPSHOT_DIR } from './
 import { diffNotes, hasDrift } from './diff.js';
 import { renderReport } from './report.js';
 import { rollbackCommand, nextCommand } from './rollback.js';
+import { exportEnvFile } from './envfile.js';
 
 const USAGE = `envnote — local-first env/config drift note
 
@@ -22,6 +23,7 @@ Commands:
   diff       Compare current state vs latest snapshot
   report     Render the markdown drift note (stdout)
   rollback   Print the rollback command for the current state
+  export     Print the current variables as .env content (stdout)
 
 Options:
   --help, -h     Show this help
@@ -135,6 +137,12 @@ function cmdRollback(cwd: string, envFile: string | null, argv: string[]): numbe
   return 0;
 }
 
+function cmdExport(cwd: string, envFile: string | null, argv: string[]): number {
+  const note = captureNote({ cwd, envFile, argv, processEnv: process.env });
+  process.stdout.write(exportEnvFile(note));
+  return 0;
+}
+
 export function run(argv: string[]): number {
   const parsed = parseArgs(argv);
   if (parsed.help) { process.stdout.write(USAGE); return 0; }
@@ -147,6 +155,7 @@ export function run(argv: string[]): number {
       case 'diff': return cmdDiff(parsed.cwd, parsed.envFile, parsed.argv);
       case 'report': return cmdReport(parsed.cwd, parsed.envFile, parsed.argv);
       case 'rollback': return cmdRollback(parsed.cwd, parsed.envFile, parsed.argv);
+      case 'export': return cmdExport(parsed.cwd, parsed.envFile, parsed.argv);
       case 'help': process.stdout.write(USAGE); return 0;
       default:
         process.stderr.write(`Unknown command: ${parsed.command}\n\n${USAGE}`);
