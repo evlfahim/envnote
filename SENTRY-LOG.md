@@ -1,0 +1,2 @@
+- 2026-12-04 03:59 Step 1 done: Scaffolded TypeScript/Node ESM project: package.json (bin envnote, scripts build/test/typecheck, engines node>=20), tsconfig.json (NodeNext, strict, declarations), src/index.ts with VERSION, vitest smoke test. Installed typescript, vitest, @types/node. Verified: npm test passes (1/1) and npm run build (tsc) succeeds.
+- 2026-12-04 04:05 Step 2 done: src/schema.ts — Note/VariableEntry/FlagEntry/Source/DriftReport types, source-kind validation, isNote/assertNote guards, emptyNote factory; exported from index.ts. Tests pass (3/3), tsc build clean.
