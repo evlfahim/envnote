@@ -37,4 +37,4 @@ VS Code extension: the core is a pure Node library (capture/diff/report function
 - [x] 8. Wire CLI commands (init, capture, diff, report, rollback) in src/cli.ts
 - [x] 9. Add tests for capture, diff, report, rollback (vitest)
 - [x] 10. Add .env import/export and flag parsing edge cases
-- [ ] 11. Write README: install, run, capture/diff/report/rollback usage, and how to wrap as a VS Code plugin
+- [x] 11. Write README: install, run, capture/diff/report/rollback usage, and how to wrap as a VS Code plugin
