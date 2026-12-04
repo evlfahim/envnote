@@ -1,8 +1,32 @@
 # EnvNote
 
-A local-first CLI that turns a raw `.env`/flags dump into a human-readable **drift note** — each variable, flag and why it's set, plus a rollback/next command — so config changes are understood, not just listed.
+**A local-first CLI that turns a raw `.env`/flags dump into a human-readable drift note — each variable, flag and why it's set, plus a rollback/next command — so config changes are understood, not just listed.**
 
 No network, no paid services: plain JSON snapshots and Markdown reports in the repo.
+
+> Screenshots: none yet — `docs/screenshots/` is reserved for them.
+
+## Why it's better
+
+| Tool | What it does | What it misses |
+| --- | --- | --- |
+| **EnvNote** | Captures env/flags into a structured note with per-variable *why*, diffs against the last snapshot, and ends with rollback/next commands | — |
+| gookit/config, go-simpler/env | Load config into structs/objects | Never explain *why* a value is set or what changed |
+| Plain `.env` dumps | Show values | Zero context, zero history, zero drift |
+| ai/env | Personal dotfiles repo | Not a tool — no drift view, no rollback guidance |
+
+Existing tools are libraries with no drift/diff view or rollback guidance. EnvNote is the missing layer on top.
+
+## Features
+
+- Capture current env/flags into a structured note (var, value, source, reason, owner)
+- Drift detection: diff current vs last-known snapshot — added / removed / changed
+- Per-variable "why" field (comment/rationale) stored alongside the value
+- Human-readable Markdown report ending with a rollback command and a next-step command
+- Local-first: plain JSON/Markdown files in the repo
+- Import/export `.env` and flags as sources
+- CLI: `init`, `capture`, `diff`, `report`, `rollback`, `export`
+- Core logic as a pure library (no UI) — ready to wrap as a VS Code plugin
 
 ## Install
 
@@ -21,7 +45,7 @@ npm run build
 node dist/cli.js --help
 ```
 
-## Quick start
+## Run
 
 ```sh
 envnote init                 # create .envnote/ storage directory
@@ -33,28 +57,20 @@ envnote rollback             # print rollback + next-step command
 envnote export               # print current variables as .env content
 ```
 
-## Commands
-
-| Command | What it does |
-| --- | --- |
-| `init` | Create `.envnote/snapshots/` in the working directory |
-| `capture` | Read `.env` + `process.env` + CLI flags into a Note and save it as a snapshot |
-| `diff` | Compare current state vs the latest snapshot; prints added/removed/changed entries |
-| `report` | Render the full markdown note: drift summary, per-variable why/owner, rollback & next commands |
-| `rollback` | Print the rollback command (e.g. `git checkout -- .env`) and the next-step command |
-| `export` | Print current variables as `.env` content (flags are not `.env`-representable) |
-
-Global options:
-
-- `--cwd <dir>` — working directory (default: current directory)
-- `--env-file <path>` — path to the `.env` file (default: `.env`; `none` to skip)
-- `--help`, `--version`
-
+Global options: `--cwd <dir>`, `--env-file <path>` (`none` to skip), `--help`, `--version`.
 Anything else is passed through to capture as flags, e.g. `envnote capture --port 8080 --debug`.
+
+## Tests
+
+```sh
+npm test           # vitest
+npm run build      # tsc
+npm run typecheck  # tsc --noEmit
+```
 
 ## How it works
 
-1. **Capture** (`src/capture.ts`) — parses the `.env` file (with `#` comment lines as the per-variable "why"), merges `process.env` (excluding nothing by default; pass `excludeProcessEnv` via the library), and parses CLI flags (`--flag`, `--flag=value`, `--flag value`, `-f value`).
+1. **Capture** (`src/capture.ts`) — parses the `.env` file (`#` comment lines become the per-variable "why"), merges `process.env`, and parses CLI flags (`--flag`, `--flag=value`, `--flag value`, `-f value`).
 2. **Snapshot** (`src/snapshot.ts`) — saves the Note as JSON in `.envnote/snapshots/<snapshotId>.json`.
 3. **Diff** (`src/diff.ts`) — compares the current Note against the latest snapshot, classifying entries as added / removed / changed.
 4. **Report** (`src/report.ts`) — renders Markdown: header, drift summary, variables and flags tables (sensitive values like `*_KEY`, `*_SECRET`, `*_TOKEN`, `*_PASSWORD` are masked), rollback and next-step commands.
@@ -96,17 +112,9 @@ console.log(nextCommand(note, drift));
 The core is a pure Node library (no VS Code imports), so the extension is a thin wrapper:
 
 1. Add `envnote` as a dependency (or bundle `dist/`).
-2. In the extension's `activate()`, call `captureNote()` / `loadLatestSnapshot()` / `diffNotes()` / `renderReport()` directly — no child processes needed.
+2. In `activate()`, call `captureNote()` / `loadLatestSnapshot()` / `diffNotes()` / `renderReport()` directly — no child processes needed.
 3. Show the rendered markdown in a webview (`vscode.window.createWebviewPanel`) or a tree view; run `rollbackCommand()` / `nextCommand()` as a "Run command" action.
 4. Alternatively, shell out to the CLI (`envnote report`) via `child_process` and stream stdout into the webview.
-
-## Development
-
-```sh
-npm test           # vitest
-npm run build      # tsc
-npm run typecheck  # tsc --noEmit
-```
 
 ## License
 
