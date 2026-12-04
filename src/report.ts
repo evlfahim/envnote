@@ -4,6 +4,7 @@
  */
 import { assertNote, type DriftReport, type Note } from './schema.js';
 import { hasDrift } from './diff.js';
+import { rollbackCommand, nextCommand } from './rollback.js';
 
 const SENSITIVE = /(KEY|SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIAL|AUTH)/i;
 
@@ -16,18 +17,6 @@ export function maskValue(name: string, value: string): string {
 
 function escapeCell(s: string): string {
   return s.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
-}
-
-/** Rollback command: revert the env file to the last committed state. */
-export function rollbackCommand(note: Note): string {
-  const hasEnvFile = note.variables.some((v) => v.source.kind === 'env-file');
-  if (hasEnvFile) return 'git checkout -- .env';
-  return 'envnote rollback';
-}
-
-/** Next-step command: capture a fresh snapshot and re-render the note. */
-export function nextCommand(note: Note): string {
-  return 'envnote capture && envnote report';
 }
 
 function driftSection(drift: DriftReport | null | undefined): string {
@@ -87,8 +76,10 @@ export function renderReport(note: Note, drift?: DriftReport | null): string {
   ]);
   parts.push(table(flagRows, ['Flag', 'Value', 'Source', 'Why', 'Owner']));
   parts.push('## Rollback', '');
-  parts.push(`\`${rollbackCommand(note)}\``, '');
+  parts.push(`\`${rollbackCommand(note, drift)}\``, '');
   parts.push('## Next step', '');
-  parts.push(`\`${nextCommand(note)}\``, '');
+  parts.push(`\`${nextCommand(note, drift)}\``, '');
   return parts.join('\n');
 }
+
+export { rollbackCommand, nextCommand } from './rollback.js';
