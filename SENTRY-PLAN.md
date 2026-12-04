@@ -29,7 +29,7 @@ VS Code extension: the core is a pure Node library (capture/diff/report function
 ## Steps
 - [x] 1. Scaffold npm project (package.json, tsconfig, vitest) and add a smoke test
 - [x] 2. Define the note schema (variables, flags, source, reason, snapshot id) in src/schema.ts
-- [ ] 3. Implement capture: read .env file + process.env + CLI flags into a note object
+- [x] 3. Implement capture: read .env file + process.env + CLI flags into a note object
 - [ ] 4. Implement snapshot storage: save/load snapshots as JSON in .envnote/
 - [ ] 5. Implement diff: compare current note vs latest snapshot, classify added/removed/changed
 - [ ] 6. Implement report: render markdown note with per-var why, drift summary, rollback and next command
