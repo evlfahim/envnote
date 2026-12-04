@@ -32,7 +32,7 @@ VS Code extension: the core is a pure Node library (capture/diff/report function
 - [x] 3. Implement capture: read .env file + process.env + CLI flags into a note object
 - [x] 4. Implement snapshot storage: save/load snapshots as JSON in .envnote/
 - [x] 5. Implement diff: compare current note vs latest snapshot, classify added/removed/changed
-- [ ] 6. Implement report: render markdown note with per-var why, drift summary, rollback and next command
+- [x] 6. Implement report: render markdown note with per-var why, drift summary, rollback and next command
 - [ ] 7. Implement rollback: emit a revert command (e.g. git checkout / env restore) and next-step command
 - [ ] 8. Wire CLI commands (init, capture, diff, report, rollback) in src/cli.ts
 - [ ] 9. Add tests for capture, diff, report, rollback (vitest)
